@@ -1,9 +1,19 @@
 pipeline{
     agent any
     stages{
-        stage('hello'){
+        stage('Build'){
             steps {
-                echo 'hello'
+                echo 'Building'
+            }
+        }
+        stage('Test'){
+            steps {
+                echo 'Testing...'
+            }
+        }
+        stage('Deploy'){
+            steps {
+                echo 'Deploying...'
             }
         }
     }
