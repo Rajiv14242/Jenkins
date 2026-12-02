@@ -1,5 +1,11 @@
 node{
-    stage('hello'){
-        echo 'hello world'
+    stage('build'){
+        echo 'Building.....'
+    }
+    stage('test'){
+        echo 'Testing.....'
+    }
+    stage('deplou'){
+        echo 'Deploying....'
     }
 }
