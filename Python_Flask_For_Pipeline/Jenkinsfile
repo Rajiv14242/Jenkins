@@ -1,42 +1,50 @@
 pipeline {
-    agent any
-    environment {
-        DOCKERHUB_CREDENTIALS = credentials('DockerHub')
-        IMAGE_NAME = 'theshubhamgour/flask-portfolio'
+     agent {
+        label 'worker-node'
+    }
+      environment {
+        DOCKERHUB_CREDENTIALS = credentials('rajiv9087')
+        IMAGE_NAME = 'rajiv9087/flask-portfolio'
     }
 
     stages {
         stage('Checkout Code') {
             steps {
-                git 'https://github.com/theshubhamgour/flask-portfolio.git'
+               git branch: 'main', changelog: false, poll: false, url: 'https://github.com/Rajiv14242/Jenkins.git'
             }
         }
 
         stage('Run Lint Test') {
             steps {
-                sh 'pip3 install --break-system-packages flake8'
-                sh 'flake8 . || true'
-                  }
+                dir('Python_Flask_For_Pipeline') {
+                      sh 'pip3 install --break-system-packages flake8'
+                      sh 'flake8 . || true'
+                }
             }
-
+        }
         stage('Build Docker Image') {
-            steps {
-                sh 'docker build -t $IMAGE_NAME:$BUILD_NUMBER .'
-            }
+            steps { 
+                dir('Python_Flask_For_Pipeline') {
+                 sh 'docker build -t $IMAGE_NAME:$BUILD_NUMBER .'
+            } 
         }
 
         stage('Push to DockerHub') {
             steps {
-                script {
+                  dir('Python_Flask_For_Pipeline') {
+                     script {
                     sh 'echo $DOCKERHUB_CREDENTIALS_PSW | docker login -u $DOCKERHUB_CREDENTIALS_USR --password-stdin'
                     sh 'docker push $IMAGE_NAME:$BUILD_NUMBER'
                 }
+            }
             }
         }
 
         stage('Deploy to Stage') {
             steps {
-                sh 'docker run -d -p 5000:5000 $IMAGE_NAME:$BUILD_NUMBER'
+                  dir('Python_Flask_For_Pipeline') {
+                 sh 'docker run -d -p 5000:5000 $IMAGE_NAME:$BUILD_NUMBER'
+            }   
             }
         }
     }
