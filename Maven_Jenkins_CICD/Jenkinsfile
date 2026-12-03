@@ -11,51 +11,69 @@ pipeline {
     stage('Checkout') {
       steps {
         echo "Checking out code from SCM..."
-        checkout scm
+        git branch: 'main', changelog: false, poll: false, url: 'https://github.com/Rajiv14242/Jenkins.git'
       }
     }
 
     stage('Clean Workspace') {
       steps {
-        echo "Cleaning previous build files..."
+        dir('Maven_Jenkins_CICD') {
+ echo "Cleaning previous build files..."
         sh 'mvn clean'
+}
+       
       }
     }
 
     stage('Build') {
       steps {
-        echo "Building Maven project..."
+         dir('Maven_Jenkins_CICD') {
+ echo "Building Maven project..."
         sh 'mvn compile'
+}
+       
       }
     }
 
     stage('Unit Tests') {
       steps {
-        echo "Running unit tests..."
+         dir('Maven_Jenkins_CICD') {
+ echo "Running unit tests..."
         sh 'mvn test'
+}
+       
       }
       post {
         always {
-          script {
+           dir('Maven_Jenkins_CICD') {
+ script {
             if (fileExists('target/surefire-reports')) {
+              
               echo "Publishing JUnit test results..."
               junit 'target/surefire-reports/*.xml'
             } else {
               echo "No JUnit test report directory found — skipping test report publishing."
             }
-          }
+          }}
+         
         }
       }
     }
 
     stage('Package') {
       steps {
-        echo "Packaging application into JAR..."
+         dir('Maven_Jenkins_CICD') {
+ echo "Packaging application into JAR..."
         sh 'mvn package -DskipTests'
+}
+       
       }
       post {
         success {
-          archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+           dir('Maven_Jenkins_CICD') {
+archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+}
+          
         }
       }
     }
@@ -69,30 +87,41 @@ pipeline {
 
     stage('Build Docker Image') {
       steps {
-        echo "Building Docker image..."
+         dir('Maven_Jenkins_CICD') {
+  echo "Building Docker image..."
         sh 'docker build -t $IMAGE_NAME:${BUILD_NUMBER} .'
+}
+       
       }
     }
 
     stage('DockerHub Login') {
       steps {
-        echo "Logging into DockerHub..."
+         dir('Maven_Jenkins_CICD') {
+           echo "Logging into DockerHub..."
         sh '''
           echo $DOCKERHUB_CREDENTIALS_PSW | docker login -u $DOCKERHUB_CREDENTIALS_USR --password-stdin
         '''
+    // some block
+}
+       
       }
     }
 
     stage('Push to DockerHub') {
       steps {
-        echo "Pushing image to DockerHub..."
+         dir('Maven_Jenkins_CICD') {
+    echo "Pushing image to DockerHub..."
         sh 'docker push $IMAGE_NAME:${BUILD_NUMBER}'
+}
+        
       }
     }
 
     stage('Deploy (Run Container)') {
       steps {
-        echo "Deploying Docker container..."
+         dir('Maven_Jenkins_CICD') {
+           echo "Deploying Docker container..."
         sh '''
           echo "Stopping old container..."
           docker stop maven-demo || true
@@ -105,17 +134,24 @@ pipeline {
           sleep 3
           docker logs maven-demo
         '''
+    // some block
+}
+       
       }
     }
 
     stage('Cleanup') {
       steps {
-        echo "Cleaning up Docker resources..."
+         dir('Maven_Jenkins_CICD') {
+           echo "Cleaning up Docker resources..."
         sh '''
           docker stop maven-demo || true
           docker rm maven-demo || true
           docker rmi $IMAGE_NAME:${BUILD_NUMBER} || true
         '''
+    // some block
+}
+       
       }
     }
   }
