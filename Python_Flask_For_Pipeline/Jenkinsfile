@@ -28,7 +28,7 @@ pipeline {
                  sh 'docker build -t $IMAGE_NAME:$BUILD_NUMBER .'
             } 
         }
-
+        }
         stage('Push to DockerHub') {
             steps {
                   dir('Python_Flask_For_Pipeline') {
@@ -53,4 +53,5 @@ pipeline {
         success { echo '✅ Build, Test, and Deploy completed successfully!' }
         failure { echo '❌ Pipeline failed. Check logs.' }
     }
+
 }
