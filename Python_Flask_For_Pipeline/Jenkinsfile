@@ -41,11 +41,27 @@ pipeline {
         }
 
         stage('Deploy to Stage') {
+          //  steps {
+            //      dir('Python_Flask_For_Pipeline') {
+              //   sh 'docker run -d -p 8848:5000 $IMAGE_NAME:$BUILD_NUMBER'
+            //}   
+           // }
+           //I have commented the above code cause i now want to practice webhooks so the while    rebuilding cause the container port was already pack i was unable to run the container so this stage use to fail during the build
             steps {
-                  dir('Python_Flask_For_Pipeline') {
-                 sh 'docker run -d -p 8848:5000 $IMAGE_NAME:$BUILD_NUMBER'
-            }   
-            }
+            sh '''
+                # Stop the existing container if running
+                docker stop flask-portfolio || true
+
+                # Remove the existing container if present
+                docker rm flask-portfolio || true
+
+                # Deploy the latest image
+                docker run -d \
+                    --name flask-portfolio \
+                    -p 8848:5000 \
+                    rajiv9087/flask-portfolio:14
+            '''
+        }
         }
     }
 
