@@ -59,7 +59,7 @@ pipeline {
                 docker run -d \
                     --name flask-portfolio \
                     -p 8848:5000 \
-                    rajiv9087/flask-portfolio:14
+                    $IMAGE_NAME:$BUILD_NUMBER
             '''
         }
         }
