@@ -1,10 +1,10 @@
 pipeline {
      agent {
-        label 'worker-node'
+        label 'remoteNode'
     }
       environment {
         DOCKERHUB_CREDENTIALS = credentials('rajiv9087')
-        IMAGE_NAME = 'rajiv9087/flask-portfolio'
+        IMAGE_NAME = 'rajiv9087/flask-portfolio2244'
     }
 
     stages {
